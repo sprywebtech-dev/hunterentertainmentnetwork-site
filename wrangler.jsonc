@@ -26,7 +26,7 @@
     {
       "binding": "DB",
       "database_name": "hunterentertainmentnetwork-leads",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d5743f15-5bad-462c-a29a-f78971ccb203",
       "migrations_dir": "migrations"
     }
   ],
