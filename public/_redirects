@@ -18,3 +18,8 @@
 /wp-admin/*                            /                                     301
 /wp-admin                              /                                     301
 /wp-login.php                          /                                     301
+# Books whose WordPress address did not match the title
+/hunter-book/coming-soon/                  /hunter-book/courage/             301
+/hunter-book/coming-soon                   /hunter-book/courage/             301
+/hunter-book/multiple-books-coming-soon/   /hunter-book/the-long-road-here/  301
+/hunter-book/multiple-books-coming-soon    /hunter-book/the-long-road-here/  301

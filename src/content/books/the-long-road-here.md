@@ -2,7 +2,7 @@
 title: "The Long Road Here"
 authors:
   - david-williams
-cover: ../../assets/images/books/multiple-books-coming-soon.jpg
+cover: ../../assets/images/books/the-long-road-here.jpg
 coverAlt: "The Long Road Here by David Williams"
 added: 2025-06-22T14:21:19Z
 buyUrl: "https://www.amazon.com/LONG-ROAD-HERE-David-Williams/dp/B0FV8KMJS6"
