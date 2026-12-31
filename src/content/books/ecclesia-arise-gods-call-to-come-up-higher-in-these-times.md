@@ -8,6 +8,7 @@ added: 2025-11-19T08:16:33Z
 comingSoon: true
 buyUrl: "https://www.amazon.com/ECCLESIA-ARISE-Higher-These-Times/dp/B0FXTVCC9J"
 description: "The Lord’s theme for these times, which is continually pouring out from Heaven over His broken Church, is … “Come up higher! No more playing church. No more goi"
+series: { name: "Ecclesia Arise", number: 1 }
 ---
 
 The Lord’s theme for these times, which is continually pouring out from Heaven over His broken Church, is … “Come up higher! No more playing church. No more going through the motions. No more looking good on the outside but walking in darkness on the inside.”  

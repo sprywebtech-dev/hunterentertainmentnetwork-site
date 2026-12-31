@@ -6,6 +6,7 @@ cover: ../../assets/images/books/the-undefiled-bed-deliverance-from-sexual-bonda
 coverAlt: "Book cover featuring an ornate white bed with pillows and bed canopy, flanked by nightstands with flowers. The title reads The Undefiled Bed: Deliverance from Sexual Bondage by Albert Amara."
 added: 2025-06-22T16:33:49Z
 buyUrl: "https://www.amazon.com/Undefiled-Bed-Deliverance-Sexual-Bondage/dp/1937741259"
+isbn: "9781937741259"
 description: "One of the most debated topics in Christian marriage, 'the marriage bed,' is thoroughly introduced by Pastor Albert Amara in The Undefiled Bed. A transparent an"
 ---
 

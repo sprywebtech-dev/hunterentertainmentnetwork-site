@@ -37,6 +37,14 @@ const books = defineCollection({
       /** Shown on the Hunter Heart Kids page. */
       kids: z.boolean().default(false),
       description: z.string().optional(),
+      // Facts for search engines (structured data); none of these show on the page.
+      /** Only needed when the Amazon link does not contain the ISBN. */
+      isbn: z.string().regex(/^97[89]\d{10}$/, 'Write the 13-digit ISBN without dashes').optional(),
+      language: z.enum(['en', 'es', 'sw']).default('en'),
+      format: z.enum(['Paperback', 'Hardcover']).optional(),
+      series: z.object({ name: z.string(), number: z.number().int().positive() }).optional(),
+      /** File name of the original book, on a translated edition. */
+      translationOf: reference('books').optional(),
     }),
 });
 

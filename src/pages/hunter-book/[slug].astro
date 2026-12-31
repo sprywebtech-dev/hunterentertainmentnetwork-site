@@ -6,6 +6,7 @@ import PageBanner from '../../components/sections/PageBanner.astro';
 import ReplyForm from '../../components/sections/ReplyForm.astro';
 import { SITE } from '../../data/site';
 import { reviewForm } from '../../data/forms';
+import { bookSchema } from '../../lib/book-schema';
 import { authorUrl, bookAuthors, bookUrl, breadcrumbs, describe, getBooks, isComingSoon, plainText } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -16,21 +17,12 @@ const { data } = book;
 const { Content } = await render(book);
 const authors = await bookAuthors(book);
 const names = authors.map((a) => a.data.name).join(', ');
-const text = plainText(book.body);
+const body = plainText(book.body);
+const text = /^coming soon\W*$/i.test(body) ? '' : body;
 const cover = await getImage({ src: data.cover, width: Math.min(800, data.cover.width), format: 'jpg' });
 const description = describe(text || `${data.title} by ${names}, a book from Hunter Entertainment Network.`);
 const schema = [
-  {
-    '@type': 'Book',
-    '@id': `${SITE.url}${bookUrl(book)}#book`,
-    name: data.title,
-    url: `${SITE.url}${bookUrl(book)}`,
-    image: SITE.url + cover.src,
-    author: authors.map((a) => ({ '@type': 'Person', name: a.data.name, url: SITE.url + authorUrl(a.id) })),
-    publisher: { '@id': `${SITE.url}/#organization` },
-    ...(text && { description }),
-    ...(data.buyUrl && { sameAs: data.buyUrl }),
-  },
+  bookSchema(book, authors, SITE.url + cover.src, text),
   breadcrumbs(SITE.url, [['Books', '/books-from-hunter-entertainment/'], [data.title, bookUrl(book)]]),
 ];
 ---

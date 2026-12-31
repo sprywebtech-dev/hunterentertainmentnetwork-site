@@ -9,6 +9,7 @@ Cloudflare Workers. Converted from WordPress (Breakdance) in December 2026.
 | --- | --- |
 | Add a book | New file in `src/content/books/` (copy one). The file name becomes the address `/hunter-book/<file name>/`. Put the cover in `src/assets/images/books/`. |
 | Show a book as "Coming Soon" | `comingSoon: true` in the book's file. When it is released, delete that line and add `buyUrl`. |
+| Facts about a book for Google | The ISBN is read from the Amazon link when it contains one; otherwise add `isbn: "978..."`. Optional: `language: es`, `format: Hardcover`, `series: { name: "...", number: 2 }`, `translationOf: <file name>`. |
 | Put a book on the homepage / children's page | `featured: true` (the 10 newest are shown) / `kids: true` (children's books are left out of the main Books page). |
 | Add an author | New file in `src/content/authors/`; photo in `src/assets/images/authors/` (leave `photo` out for the "coming soon" picture). |
 | Add a music artist or album | `src/content/artists/` |
