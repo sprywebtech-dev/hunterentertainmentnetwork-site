@@ -1,0 +1,43 @@
+---
+/** The books, 40 per page, with the search boxes at the side. */
+import PageBanner from './PageBanner.astro';
+import BookCard from '../cards/BookCard.astro';
+import Pagination from '../ui/Pagination.astro';
+import SearchFields from '../ui/SearchFields.astro';
+import type { Book } from '../../lib/content';
+interface Props { books: Book[]; current: number; last: number }
+const { books, current, last } = Astro.props;
+---
+<PageBanner title="Books from Hunter Entertainment Network" />
+<section class="section books">
+  <div class="books__list">
+    <ul class="grid books__grid">
+      {books.map((book, i) => <li><BookCard book={book} crop eager={i < 4} sizes="(max-width: 479px) 90vw, (max-width: 767px) 45vw, (max-width: 1023px) 28vw, 220px" /></li>)}
+    </ul>
+    <Pagination base="/books-from-hunter-entertainment/" current={current} last={last} />
+  </div>
+  <aside class="books__side">
+    <div class="books__sticky">
+      <h2>Search for a Book</h2>
+      <SearchFields id="books-search" kind="book" />
+      <h2 class="books__author">Search for an Author</h2>
+      <SearchFields id="books-author-search" kind="author" />
+    </div>
+  </aside>
+</section>
+
+<style>
+  .books { display: grid; grid-template-columns: minmax(0, 998fr) minmax(0, 350fr); gap: 32px; }
+  .books__grid { --cols: 4; --gap: 0; }
+  .books__sticky { position: sticky; top: 240px; max-width: 303px; }
+  h2 { margin-bottom: 10px; font-size: 28px; }
+  .books__author { margin-top: 30px; }
+  @media (max-width: 1119px) {
+    .books { grid-template-columns: minmax(0, 1fr); }
+    .books__side { order: -1; }
+    .books__sticky { position: static; }
+  }
+  @media (max-width: 1023px) { .books__grid { --cols: 3; } }
+  @media (max-width: 767px) { .books__grid { --cols: 2; } }
+  @media (max-width: 479px) { .books__grid { --cols: 1; } }
+</style>

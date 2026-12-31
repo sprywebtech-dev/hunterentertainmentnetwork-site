@@ -1,0 +1,21 @@
+---
+import Popup from './Popup.astro';
+import SearchFields from '../ui/SearchFields.astro';
+---
+<Popup id="search-popup" label="Search by Book or Author">
+  <div class="search-popup">
+    <h2>Search by Book or Author</h2>
+    <p>Search by book title or subject</p>
+    <SearchFields id="popup-book-search" kind="book" />
+    <p class="search-popup__author">Search by author's name.</p>
+    <SearchFields id="popup-author-search" kind="author" />
+  </div>
+</Popup>
+
+<style>
+  .search-popup { white-space: normal; display: flex; flex-direction: column; align-items: center; width: min(350px, 100% - 24px); margin: 0 auto; padding: 130px 0; text-align: center; }
+  h2 { width: max-content; max-width: calc(100vw - 48px); margin-bottom: 20px; font-size: 36px; }
+  p { margin: 0 0 10px; }
+  .search-popup__author { margin-top: 30px; }
+  @media (max-width: 1023px) { .search-popup { padding-block: 60px 160px; } }
+</style>

@@ -1,0 +1,23 @@
+---
+/** The cream box at the top of an author's or artist's page. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { name: string; src: ImageMetadata; alt: string; linkLabel?: string; linkHref: string; split: string; imageWidth: number }
+const { name, src, alt, linkLabel, linkHref, split, imageWidth } = Astro.props;
+---
+<div class="profile" style={`--split: ${split}`}>
+  <div><Image src={src} alt={alt} width={Math.min(imageWidth, src.width)} densities={[1, 2]} loading="eager" /></div>
+  <div>
+    <p class="profile__name">{name}</p>
+    {linkLabel && <a class="btn btn--dark btn--xs" href={linkHref}>{linkLabel}</a>}
+    <div class="profile__text prose"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .profile { display: grid; grid-template-columns: var(--split); gap: 32px; margin-bottom: 40px; padding: 40px; background: var(--color-cream); box-shadow: 5px 20px 75px 0 #00000025; }
+  .profile > div { min-width: 0; }
+  .profile__name { margin: 0 0 5px; color: #000; font-size: 35px; font-weight: 600; }
+  .profile__text { margin-top: 19.2px; padding-bottom: 19.2px; }
+  @media (max-width: 1023px) { .profile { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,8 @@
+---
+import BookCategory from '../../../components/sections/BookCategory.astro';
+import { bookCategories } from '../../../lib/book-category';
+export async function getStaticPaths() {
+  return (await bookCategories()).map((c) => ({ params: { category: c.slug }, props: c }));
+}
+---
+<BookCategory {...Astro.props} page={1} />

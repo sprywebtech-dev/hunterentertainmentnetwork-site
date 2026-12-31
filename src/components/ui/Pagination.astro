@@ -1,0 +1,21 @@
+---
+interface Props { base: string; current: number; last: number }
+const { base, current, last } = Astro.props;
+const url = (n: number) => (n === 1 ? base : `${base}page/${n}/`);
+---
+{last > 1 && (
+  <nav class="pages" aria-label="Pages">
+    <ul>
+      {Array.from({ length: last }, (_, i) => i + 1).map((n) => (
+        <li><a href={url(n)} aria-current={n === current ? 'page' : undefined} aria-label={`Page ${n}`}>{n}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .pages { margin-top: 24px; }
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 16px 0; padding: 0; list-style: none; }
+  a { font-size: 24px; font-weight: 600; text-decoration: none; }
+  a:hover, a[aria-current] { color: #000; }
+</style>

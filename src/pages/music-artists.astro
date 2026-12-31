@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/sections/PageBanner.astro';
+import PersonCard from '../components/cards/PersonCard.astro';
+import { getArtists } from '../lib/content';
+const artists = await getArtists();
+---
+<BaseLayout title="Music Artists" description="This is a list of our featured music artists and their works produced by Hunter Entertainment Network.">
+  <PageBanner title="Music Artists" />
+  <section class="section artists">
+    <ul class="grid artists__grid">{artists.map((a) => <li><PersonCard href={`/hunter-artist/${a.id}/`} name={a.data.name} src={a.data.photo} alt={a.data.photoAlt || a.data.name} /></li>)}</ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .artists { padding-bottom: 40px; }
+  .artists__grid { --cols: 5; --gap: 5px; }
+  @media (max-width: 767px) { .artists__grid { --cols: 2; } .artists__grid > li { padding: 10px; } }
+</style>

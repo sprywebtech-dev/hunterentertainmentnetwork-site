@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/sections/PageBanner.astro';
+import Gallery from '../components/ui/Gallery.astro';
+import Icon from '../components/ui/Icon.astro';
+import { BUNDLES } from '../data/bundles';
+---
+<BaseLayout title="Book Bundles" description="Save big with a book bundle from Hunter Entertainment Network: Daughters of Destiny, Sons of Purpose and books by Deborah G. Hunter.">
+  <PageBanner title="Book Bundles" />
+  <section class="section bundles">
+    <h2>Save Big With A Book Bundle</h2>
+    <ul class="bundles__grid">
+      {BUNDLES.map((b) => (
+        <li>
+          <h3>{b.title}</h3>
+          <div class="bundles__image"><Gallery items={[{ src: b.image, alt: b.alt }]} columns={1} columnsTablet={1} columnsMobile={1} aspectRatio="auto" sizes="(max-width: 767px) 90vw, (max-width: 1119px) 46vw, 182px" /></div>
+          <a class="btn btn--dark btn--sm" href={b.buyUrl} aria-label={`Buy ${b.title}`}>Buy Now<Icon name="paypal" size="0.9em" class="bundles__icon" /></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .bundles { padding-top: 60px; text-align: center; }
+  h2 { margin-bottom: 60px; }
+  .bundles__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px; margin: 0 0 100px; padding: 0; list-style: none; }
+  li { display: flex; flex-direction: column; align-items: center; padding: 20px 10px; border: 1px solid var(--color-beige); background: #fdfbef6e; box-shadow: 5px 20px 75px 0 #00000025; }
+  h3 { margin-bottom: 15px; font-size: 22px; }
+  .bundles__image { flex: 1; width: 100%; margin-bottom: 15px; }
+  .bundles__image :global(img) { border: 1px solid var(--color-beige); }
+  .btn :global(.bundles__icon) { margin: 0 4px 0 10px; }
+  @media (max-width: 1119px) { .bundles__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { .bundles__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostArchive from '../components/sections/PostArchive.astro';
+import { excerpt, getPosts, postUrl } from '../lib/content';
+const cards = (await getPosts()).map((p) => ({ href: postUrl(p), title: p.data.title, image: p.data.image, alt: p.data.imageAlt || p.data.title, date: p.data.date, text: excerpt(p.body) }));
+---
+<BaseLayout title="Blog" description="Articles on Christian publishing, writing, music and the church from Hunter Entertainment Network.">
+  <PostArchive heading="Archives" cards={cards} blogTitle />
+</BaseLayout>

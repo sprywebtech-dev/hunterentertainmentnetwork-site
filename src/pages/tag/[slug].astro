@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostArchive from '../../components/sections/PostArchive.astro';
+import { excerpt, getPosts, postUrl } from '../../lib/content';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return [...new Set(posts.flatMap((p) => p.data.tags))].map((slug) => ({ params: { slug }, props: { posts: posts.filter((p) => p.data.tags.includes(slug)) } }));
+}
+const { slug } = Astro.params;
+const name = slug === 'ai' ? 'AI' : slug;
+const cards = Astro.props.posts.map((p) => ({ href: postUrl(p), title: p.data.title, image: p.data.image, alt: p.data.imageAlt || p.data.title, date: p.data.date, text: excerpt(p.body) }));
+---
+<BaseLayout title={name} description={`Articles about ${name} from the Hunter Entertainment Network blog.`} noindex>
+  <PostArchive heading={`Tag: ${name}`} cards={cards} />
+</BaseLayout>

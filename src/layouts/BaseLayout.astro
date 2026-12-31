@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import SearchPopup from '../components/layout/SearchPopup.astro';
+import ManuscriptPopup from '../components/layout/ManuscriptPopup.astro';
+import Analytics from '../components/seo/Analytics.astro';
+import { HOLIDAY, SITE, SOCIALS } from '../data/site';
+
+interface Props {
+  /** Page name; " – Hunter Entertainment Network" is added (not on the homepage). */
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'book' | 'profile';
+  noindex?: boolean;
+  /** Extra JSON-LD nodes for this page */
+  schema?: Record<string, unknown>[];
+}
+const { title, description, image, type = 'website', noindex = false, schema = [] } = Astro.props;
+const fullTitle = title ? `${title} – ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), SITE.url).href;
+const shareImage = new URL(image ?? '/share.png', SITE.url).href;
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE.url}/#organization`,
+      name: SITE.name,
+      url: `${SITE.url}/`,
+      logo: `${SITE.url}/icon-192.png`,
+      email: SITE.email,
+      telephone: '+1-253-906-2160',
+      foundingDate: String(SITE.founded),
+      founder: [{ '@type': 'Person', name: 'Chris Hunter' }, { '@type': 'Person', name: 'Deborah Hunter' }],
+      sameAs: SOCIALS.map((s) => s.href),
+    },
+    { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: SITE.name, publisher: { '@id': `${SITE.url}/#organization` } },
+    ...schema,
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />
+    <Analytics />
+  </head>
+  <body data-holiday-start={HOLIDAY.start} data-holiday-end={HOLIDAY.end}>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <SearchPopup />
+    <ManuscriptPopup />
+    <script>
+      import '../scripts/site.ts';
+      import '../scripts/forms.ts';
+    </script>
+  </body>
+</html>

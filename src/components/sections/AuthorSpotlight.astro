@@ -1,0 +1,77 @@
+---
+/** Chosen in src/data/home.ts (SPOTLIGHT). */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import circle from '../../assets/images/home/author-spotlight-circle.png';
+import dots from '../../assets/images/home/home-2-rev-2-img-6.png';
+import cup from '../../assets/images/home/home-2-rev-2-img-7.png';
+import { SPOTLIGHT } from '../../data/home';
+import { authorPhoto, authorUrl } from '../../lib/content';
+const author = await getEntry('authors', SPOTLIGHT.author);
+const book = await getEntry('books', SPOTLIGHT.book);
+if (!author || !book) throw new Error('src/data/home.ts: the Spotlight author or book does not exist');
+const photo = authorPhoto(author);
+const { name } = author.data;
+---
+<section class="spotlight">
+  <div class="spotlight__inner">
+    <div class="spotlight__text">
+      <p class="spotlight__eyebrow">Hunter Entertainment Network's</p>
+      <h2>Author Spotlight</h2>
+      <p class="spotlight__name">{name}</p>
+      <p class="spotlight__bio">{SPOTLIGHT.text}</p>
+      <a class="btn" href={authorUrl(author.id)} aria-label={`Learn more about ${name}`}>Learn More</a>
+    </div>
+    <div class="spotlight__art">
+      <Image class="art art--dots" src={dots} alt="Abstract spatter of dots." width={337} densities={[1]} data-enter="fade" style="--enter-time: 600ms" />
+      <Image class="art art--circle" src={circle} alt="Blue abstract circle" width={364} densities={[1]} data-enter="fade" style="--enter-time: 600ms" />
+      <Image class="art art--cup" src={cup} alt="Coffee Cup line drawing." width={242} densities={[1]} data-enter="right" style="--enter-time: 600ms" />
+      <Image class="art art--author" src={photo.src} alt={photo.alt} width={400} densities={[1, 2]} data-enter="up" style="--enter-time: 600ms" />
+      <Image class="art art--book" src={book.data.cover} alt={`${book.data.title} by ${name}`} width={250} densities={[1, 2]} data-enter="down" style="--enter-time: 600ms" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .spotlight { background: #faf9f5; }
+  .spotlight__inner { position: relative; max-width: 1440px; margin: 0 auto; padding: 100px 30px 100px 100px; }
+  .spotlight__text { position: relative; z-index: 1; max-width: 400px; }
+  .spotlight__eyebrow { margin: 0 0 10px; }
+  h2 { margin-bottom: 20px; }
+  .spotlight__name { margin: 0 0 10px; color: #000; font-size: 24px; font-weight: 600; }
+  .spotlight__bio { margin: 0 0 40px; }
+  .art { position: absolute; height: auto; }
+  .art--dots { top: -50px; right: 31%; }
+  .art--circle { top: 60px; right: 5%; }
+  .art--cup { right: 45%; bottom: -45px; }
+  .art--book { top: -94px; right: 335px; width: 250px; box-shadow: 5px 20px 75px 0 #00000025; }
+  .art--author { z-index: 1; right: 111px; bottom: 103px; width: 400px; aspect-ratio: 1; object-fit: cover; }
+  @media (max-width: 1119px) and (min-width: 768px) {
+    .spotlight__inner { padding: 115px 20px; }
+    .art--dots { right: 200px; width: 256px; }
+    .art--circle { width: 338px; }
+    .art--cup { right: 407px; bottom: -30px; width: 206px; }
+    .art--book { top: -44px; right: 233px; width: 216px; }
+    .art--author { right: 100px; bottom: 168px; width: 338px; }
+  }
+  @media (max-width: 1023px) and (min-width: 768px) {
+    .spotlight__inner { padding: 60px 15px; }
+    .art--dots { width: 225px; }
+    .art--circle { right: 20px; width: 246px; }
+    .art--cup { right: 291px; width: 139px; }
+    .art--book { top: 18px; right: 130px; width: 192px; }
+    .art--author { right: 47px; bottom: 152px; width: 275px; }
+  }
+  @media (max-width: 767px) {
+    .spotlight__inner { display: flex; flex-direction: column; padding: 25px 12px; text-align: center; }
+    .spotlight__text { display: contents; }
+    h2 { font-size: 36px; }
+    .spotlight__art { display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; gap: 20px; padding-bottom: 30px; order: 1; }
+    .btn { align-self: center; order: 2; }
+    .art { position: static; }
+    .art--dots, .art--circle, .art--cup { display: none; }
+    .art--book { width: 160px; }
+    .art--author { width: 171px; aspect-ratio: auto; }
+  }
+  @media (max-width: 479px) { .art--book { width: 140px; } .art--author { width: 160px; } }
+</style>

@@ -1,0 +1,20 @@
+# public/_redirects: Cloudflare 301 redirects for old WordPress addresses.
+/about/                                /about-hunter-entertainment-network/  301
+/about                                 /about-hunter-entertainment-network/  301
+/shop/*                                /books-from-hunter-entertainment/     301
+/shop                                  /books-from-hunter-entertainment/     301
+/hunter-book/                          /books-from-hunter-entertainment/     301
+/hunter-book                           /books-from-hunter-entertainment/     301
+/cat-author/deborah-g-hunter/page/*    /cat-author/deborah-g-hunter/         301
+/my-new-page/                          /                                     301
+/my-new-page                           /                                     301
+/coming-soon/                          /                                     301
+/coming-soon                           /                                     301
+/demo-of-author-loop/                  /authors/                             301
+/demo-of-author-loop                   /authors/                             301
+/feed/                                 /blog/                                301
+/feed                                  /blog/                                301
+/author/*                              /blog/                                301
+/wp-admin/*                            /                                     301
+/wp-admin                              /                                     301
+/wp-login.php                          /                                     301

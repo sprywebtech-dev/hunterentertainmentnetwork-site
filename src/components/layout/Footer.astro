@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import veteranOwned from '../../assets/images/home/vob-rsz.webp';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import Form from '../ui/Form.astro';
+import { SITE, SOCIALS } from '../../data/site';
+import { footerForm } from '../../data/forms';
+
+const links: { label: string; href: string; icon: IconName; popup?: string }[][] = [
+  [
+    { label: 'About Us', href: '/about-hunter-entertainment-network/', icon: 'info' },
+    { label: 'Our Authors', href: '/authors/', icon: 'users' },
+    { label: 'Our Artists', href: '/music-artists/', icon: 'music' },
+    { label: 'Our Books', href: '/books-from-hunter-entertainment/', icon: 'book-open' },
+  ],
+  [
+    { label: 'Book Bundles', href: '/book-bundles/', icon: 'books' },
+    { label: 'Hunter Heart Kids', href: '/hunter-heart-kids/', icon: 'heart-solid' },
+    { label: 'Our Missions', href: '/missions/', icon: 'cross' },
+    { label: 'Upload Your Manuscript', href: '#contact', icon: 'file', popup: 'manuscript-popup' },
+  ],
+];
+---
+<footer class="footer" id="contact">
+  <div class="footer__cols">
+    <div>
+      <h2 class="footer__heading">{SITE.name}</h2>
+      <ul class="footer__contact">
+        <li><a class="footer__link" href={SITE.phoneHref}><Icon name="phone" size={20} />{SITE.phone}</a></li>
+        <li><a class="footer__link" href={`mailto:${SITE.email}`}><Icon name="mail" size={20} />{SITE.email}</a></li>
+      </ul>
+      <Image class="footer__badge" src={veteranOwned} alt="Veteran Owned Business" width={200} densities={[1, 2]} />
+      <div class="footer__socials">
+        {SOCIALS.map((s) => <a href={s.href} aria-label={s.name}><Icon name={s.icon} size={16} /></a>)}
+      </div>
+    </div>
+    <div>
+      <h2 class="footer__heading">Quick Links</h2>
+      <div class="footer__links">
+        {links.map((col) => (
+          <ul>
+            {col.map((l) => <li><a class="footer__link" href={l.href} data-popup={l.popup}><Icon name={l.icon} size={20} />{l.label}</a></li>)}
+          </ul>
+        ))}
+      </div>
+    </div>
+    <div>
+      <h2 class="footer__heading">Contact Us</h2>
+      <Form id="footer-form" formName="Footer Contact Form" fields={footerForm} submitLabel="Submit" success="Your message has been received!" compact />
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <p>
+      <span class="footer__copy">© {SITE.founded}-<span data-current-year>{new Date().getFullYear()}</span> {SITE.name}</span> | <a href="/privacy-policy/">Privacy Policy</a>
+    </p>
+    <p>website by <a href="https://sprywebtech.com">sprywebtech.com</a></p>
+  </div>
+  <script is:inline>
+    // The year is set at build time; this keeps it current between rebuilds.
+    document.querySelectorAll('[data-current-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+  </script>
+</footer>
+
+<style>
+  .footer { padding-top: var(--section-y); background: var(--color-beige); }
+  .footer__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1440px; margin: 0 auto 80px; padding: 0 15px; }
+  .footer__heading { margin-bottom: 20px; font-size: 28px; }
+  .footer ul { margin: 0; padding: 0; list-style: none; }
+  .footer__contact { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px !important; }
+  .footer__link { display: flex; align-items: center; gap: 8px; color: #000; font-size: 14px; line-height: 20px; text-decoration: none; transition: color 300ms; }
+  .footer__link :global(.icon) { flex: none; color: #000; }
+  .footer__links .footer__link:hover { color: var(--color-accent); }
+  .footer__badge { display: block; width: 200px; height: auto; margin-bottom: 20px; }
+  .footer__socials { display: flex; gap: 12px; }
+  .footer__socials a { display: flex; padding: 7px; border-radius: 50%; background: var(--color-text); color: var(--color-beige); transition: transform 300ms, opacity 300ms; }
+  .footer__socials a:hover { transform: scale(1.1); opacity: 0.8; }
+  .footer__links { display: flex; gap: 20px; margin-bottom: 20px; }
+  .footer__links ul { display: grid; gap: 16px; }
+  .footer__bottom { display: flex; justify-content: space-between; align-items: center; padding: 5px 15px; background: #000; color: #fff; }
+  .footer__bottom p { margin: 0; }
+  .footer__bottom a { color: #fff; text-decoration: none; }
+  .footer__bottom a:hover { text-decoration: underline; }
+  .footer__copy { color: #d8d8d8; }
+  @media (max-width: 1119px) { .footer__cols { grid-template-columns: minmax(0, 1fr); } }
+</style>

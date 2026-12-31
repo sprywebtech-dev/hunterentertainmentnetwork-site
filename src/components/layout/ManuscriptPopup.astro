@@ -1,0 +1,18 @@
+---
+import Popup from './Popup.astro';
+import Form from '../ui/Form.astro';
+import { manuscriptForm } from '../../data/forms';
+---
+<Popup id="manuscript-popup" label="Send Us Your Manuscript" background="var(--color-beige)">
+  <div class="manuscript">
+    <h2>Send Us Your Manuscript</h2>
+    <Form id="manuscript-form" formName="Manuscript Form" fields={manuscriptForm} submitLabel="Send" success="Success! Thank you for submitting your manuscript." compact gap="16px" />
+  </div>
+</Popup>
+
+<style>
+  .manuscript { padding: 30px; }
+  h2 { margin-bottom: 20px; font-size: 36px; }
+  .manuscript :global(.form) { padding: 0 20px 20px; }
+  @media (max-width: 767px) { h2 { padding-right: 20px; font-size: 28px; } .manuscript { padding: 24px 12px; } .manuscript :global(.form) { padding: 0; } }
+</style>

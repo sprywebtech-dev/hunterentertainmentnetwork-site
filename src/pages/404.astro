@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page not found" description="This page could not be found." noindex>
+  <section class="section missing">
+    <h1>404</h1>
+    <p>not found</p>
+    <p><a href="/">Go to the homepage</a> or <a href="/books-from-hunter-entertainment/">browse our books</a>.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .missing { padding-block: 200px; }
+  h1 { margin-bottom: 11px; font-size: 128px; line-height: 1; }
+  p { margin: 0 0 15px; }
+</style>

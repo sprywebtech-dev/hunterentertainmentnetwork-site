@@ -1,0 +1,64 @@
+---
+import '../styles/book-card.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchFields from '../components/ui/SearchFields.astro';
+---
+<BaseLayout title="Search" description="Search the books and authors of Hunter Entertainment Network." noindex>
+  <section class="section results">
+    <h1 data-title>Search</h1>
+    <p>Book Search</p>
+    <div class="field"><SearchFields id="results-search" kind="book" /></div>
+    <p class="by-author">Not finding what you are looking for? Try finding by author.</p>
+    <div class="field"><SearchFields id="results-author" kind="author" /></div>
+    <p class="status" role="status" data-status></p>
+    <ul class="grid results__grid" data-results></ul>
+    <noscript><p>Please turn on JavaScript to search, or <a href="/books-from-hunter-entertainment/">browse all books</a>.</p></noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  type Hit = { t: string; u: string; i: string; w: number; h: number; a: string; x: string; b?: string; s?: 1 };
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
+  const query = (new URLSearchParams(location.search).get('s') ?? '').trim();
+  const status = document.querySelector('[data-status]')!;
+  if (query) {
+    document.querySelector('[data-title]')!.textContent = `Results for: ${query}`;
+    document.title = `Results for: ${query} – Hunter Entertainment Network`;
+    document.querySelector<HTMLInputElement>('#results-search')!.value = query;
+    try {
+      const books: Hit[] = await (await fetch('/search-index.json')).json();
+      const words = plain(query).split(/\s+/);
+      const inAll = (text: string) => { const p = plain(text); return words.every((w) => p.includes(w)); };
+      // Books with the words in the title come first, then the author's name, then the description.
+      const hits = [books.filter((b) => inAll(b.t)), books.filter((b) => inAll(`${b.t} ${b.a}`)), books.filter((b) => inAll(`${b.t} ${b.a} ${b.x}`))];
+      const found = [...new Set(hits.flat())];
+      status.textContent = found.length ? '' : 'No books found. Try another title or subject.';
+      const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>) => Object.assign(document.createElement(tag), props);
+      document.querySelector('[data-results]')!.append(...found.map((b) => {
+        const li = el('li', {}), card = el('article', { className: 'book-card' }), over = el('div', { className: 'book-card__overlay' });
+        const more = el('a', { className: 'book-card__more', href: b.u, textContent: 'LEARN MORE' });
+        more.setAttribute('aria-label', `Learn more about ${b.t}`);
+        over.append(more);
+        if (b.s) over.append(el('p', { className: 'book-card__soon', textContent: 'Coming Soon!' }));
+        else if (b.b) over.append(el('a', { className: 'btn btn--dark btn--sm', href: b.b, target: '_blank', rel: 'noopener', textContent: 'Buy Now', ariaLabel: `Buy ${b.t}` }));
+        card.append(el('img', { src: b.i, alt: b.t, width: b.w, height: b.h, loading: 'lazy' }));
+        if (b.s) card.append(el('p', { className: 'book-card__ribbon', textContent: 'Coming Soon' }));
+        card.append(over);
+        li.append(card);
+        return li;
+      }));
+    } catch {
+      status.textContent = 'The search is not available right now. Please try again.';
+    }
+  }
+</script>
+
+<style>
+  h1 { margin-bottom: 10px; overflow-wrap: anywhere; }
+  p { margin: 0 0 10px; }
+  .field { max-width: 350px; }
+  .by-author { margin-top: 30px; }
+  .status { margin: 30px 0 0; }
+  .results__grid { --cols: 4; }
+  @media (max-width: 767px) { .results__grid { --cols: 2; --gap: 0; } }
+</style>

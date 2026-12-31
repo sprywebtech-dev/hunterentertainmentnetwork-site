@@ -1,0 +1,71 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../../components/sections/PageBanner.astro';
+import ReplyForm from '../../components/sections/ReplyForm.astro';
+import { SITE } from '../../data/site';
+import { reviewForm } from '../../data/forms';
+import { authorUrl, bookAuthors, bookUrl, breadcrumbs, describe, getBooks, isComingSoon, plainText } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getBooks()).map((book) => ({ params: { slug: book.id }, props: { book } }));
+}
+const { book } = Astro.props;
+const { data } = book;
+const { Content } = await render(book);
+const authors = await bookAuthors(book);
+const names = authors.map((a) => a.data.name).join(', ');
+const text = plainText(book.body);
+const cover = await getImage({ src: data.cover, width: Math.min(800, data.cover.width), format: 'jpg' });
+const description = describe(text || `${data.title} by ${names}, a book from Hunter Entertainment Network.`);
+const schema = [
+  {
+    '@type': 'Book',
+    '@id': `${SITE.url}${bookUrl(book)}#book`,
+    name: data.title,
+    url: `${SITE.url}${bookUrl(book)}`,
+    image: SITE.url + cover.src,
+    author: authors.map((a) => ({ '@type': 'Person', name: a.data.name, url: SITE.url + authorUrl(a.id) })),
+    publisher: { '@id': `${SITE.url}/#organization` },
+    ...(text && { description }),
+    ...(data.buyUrl && { sameAs: data.buyUrl }),
+  },
+  breadcrumbs(SITE.url, [['Books', '/books-from-hunter-entertainment/'], [data.title, bookUrl(book)]]),
+];
+---
+<BaseLayout title={data.title} description={description} image={cover.src} type="book" schema={schema}>
+  <PageBanner class="book-banner" title={data.title} tag="p">
+    <p class="byline">By: {authors.map((a, i) => <>{i > 0 && ', '}<a href={authorUrl(a.id)}>{a.data.name}</a></>)}</p>
+  </PageBanner>
+  <section class="section book">
+    <div>
+      <Image class="book__cover" src={data.cover} alt={data.coverAlt || data.title} widths={[280, 420, 560]} sizes="(max-width: 1119px) 400px, 280px" loading="eager" fetchpriority="high" />
+    </div>
+    <div>
+      <h1>{data.title}</h1>
+      <p class="book__by">By: {authors.map((a, i) => <>{i > 0 && ', '}<a href={authorUrl(a.id)}>{a.data.name}</a></>)}</p>
+      <div class="book__text"><Content /></div>
+      {isComingSoon(book) ? <p class="book__buy"><span class="btn book__soon">Coming Soon!</span></p> : data.buyUrl && <p class="book__buy"><a class="btn" href={data.buyUrl}>Buy Now</a></p>}
+      <hr />
+      <ReplyForm title="Leave a Review" id="review-form" formName="Book Review Form" fields={reviewForm} submitLabel="Post your Review" success="Thank you! Your review has been received." />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  :global(.book-banner .banner__inner) { min-height: 300px; }
+  :global(.book-banner .banner__title) { font-size: 43px; }
+  .byline { margin: 0; color: #000; font-size: 20px; font-weight: 700; }
+  .byline a { color: inherit; text-decoration: none; }
+  .book { display: grid; grid-template-columns: 277px minmax(0, 1fr); gap: 32px; max-width: 1120px; }
+  .book__cover { position: sticky; top: 220px; display: block; }
+  h1 { margin-bottom: 5px; font-weight: 700; }
+  .book__by { margin: 0 0 15px; }
+  .book__by a { text-decoration: none; }
+  .book__text :global(p) { margin: 0 0 15px; }
+  .book__buy { margin: 0 0 20px; }
+  .book__soon, .book__soon:hover { background: #000; cursor: default; }
+  hr { margin: 0 0 20px; border: 0; border-top: 2px solid #d8d8d8; }
+  @media (max-width: 1119px) { .book { grid-template-columns: minmax(0, 1fr); } .book__cover { position: static; } }
+</style>

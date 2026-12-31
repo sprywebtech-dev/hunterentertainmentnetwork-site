@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BookList from '../../../components/sections/BookList.astro';
+import { listedBooks, morePages, PER_PAGE } from '../../../lib/books-pages';
+export async function getStaticPaths() {
+  const books = await listedBooks();
+  return morePages(books, PER_PAGE).map(({ page, items }) => ({ params: { page: String(page) }, props: { page, items, last: Math.ceil(books.length / PER_PAGE) } }));
+}
+const { page, items, last } = Astro.props;
+---
+<BaseLayout title={`Books from Hunter Entertainment Network – Page ${page}`} description={`Faith-based books from the authors of Hunter Entertainment Network, page ${page} of ${last}.`}>
+  <BookList books={items} current={page} last={last} />
+</BaseLayout>

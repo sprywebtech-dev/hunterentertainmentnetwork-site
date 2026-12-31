@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/sections/PageBanner.astro';
+import founders from '../assets/images/about/chris-deborah-jpg.avif';
+import vision from '../assets/images/about/our-vison-about-page.webp';
+import mission from '../assets/images/about/about-us-our-mission.webp';
+import faith from '../assets/images/about/about-us-our-faith-cropped.webp';
+import groups from '../data/partners.json';
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/images/about/*', { eager: true });
+const photo = (file: string) => images[`../assets/images/about/${file.split('/').pop()}`].default;
+---
+<BaseLayout title="About Hunter Entertainment Network" description="Meet Chris and Deborah Hunter, founders of Hunter Entertainment Network, and read our vision, mission, statement of faith and who our partners are.">
+  <PageBanner title="About Hunter Entertainment Network" />
+  <div class="section panels">
+    <section class="founders">
+      <div class="founders__text">
+        <p><strong>Chris &amp; Deborah Hunter</strong> are Owner &amp; CEO of <strong>Hunter Entertainment Network</strong>, a merge of Hunter Heart Publishing and ChristHuNterz Media Group, a conglomerate of media outlets, including book, music, and movie production, as well as radio outlets. Their heart is to "Offer God's Heart to a Dying World" through multiple forms of print and media outlets.</p>
+        <p>The Hunter's partner in several philanthropic initiatives around the world, including "Operation Rising Sun: From Seattle to Japan," a music compilation project created to offer financial support to pastors in the local communities surrounding the 2011 Earthquake/Tsunami in Japan to provide emotional, mental, spiritual, and financial support to survivors in and around Sendai, Japan through Asian Access. Their Christmas compilation albums also provide support for organizations all over the USA, including Toys for Tots, World Vision, Compassion International, Wounded Warrior Project, and many more.</p>
+        <p>Chris &amp; Deborah also support many international initiatives through global missionary organizations and media outlets to spread the Gospel of Jesus Christ. They have three children together, are the father and step-mother to three, and have five beautiful grandchildren. The Hunter's reside in the beautiful mountains of Colorado Springs, Colorado.</p>
+      </div>
+      <div class="founders__photo">
+        <Image src={founders} alt="Chirs and Deborah Hunter" width={200} densities={[1, 2]} loading="eager" />
+        <h2>Chris &amp; Deborah Hunter</h2>
+        <p>Founder &amp; CEO</p>
+      </div>
+    </section>
+    <section class="panel panel--vision">
+      <div class="panel__image"><Image src={vision} alt="Sun shining through the trees in the woods." widths={[480, 600, 1000]} sizes="(max-width: 700px) 75vw, 600px" /></div>
+      <div>
+        <h2>Our Vision</h2>
+        <p>Hunter Entertainment Network has a clear and precise vision to take the gifts and talents that God has given to us to equip and empower our clients who have a heart for God and a desire for moral responsibility to use their gifts to inspire and encourage the world.</p>
+      </div>
+    </section>
+    <section class="panel panel--mission">
+      <div>
+        <h2>Our Mission</h2>
+        <p>Our mission is to be led by Holy Spirit in every aspect of our business. We purpose to offer our clients and partners an atmosphere of honesty, integrity, and loyalty. We utilize our foundational beliefs in Christ to honor and respect those whom God has entrusted to us by offering them services above and beyond other publishing companies. We purpose to inspire our clients and partners to reach their full potential, and to give them an opportunity to share their message with the world.</p>
+      </div>
+      <div class="panel__image"><Image src={mission} alt="Three crosses on a hill" widths={[480, 600, 1000]} sizes="(max-width: 700px) 75vw, 600px" /></div>
+    </section>
+    <section class="panel panel--faith">
+      <div class="panel__image"><Image src={faith} alt={'Word "Faith" overlaying a dirt road in the dessert.'} widths={[480, 600, 1000]} sizes="(max-width: 700px) 75vw, 600px" /></div>
+      <div>
+        <h2>Statement of Faith</h2>
+        <p>Hunter Entertainment Network believes: In God the Father, God the Son, and God the Holy Spirit. The entire Bible is God's divinely inspired words. All have sinned and are in need of salvation. Salvation has been provided for all people through Jesus Christ. God's will is that every believer be filled with Holy Spirit. Healing is provided in the redemptive work of Christ and is available to every believer. There shall be a bodily resurrection of the just and the unjust. There shall be a literal return of the Lord Jesus Christ to receive His church.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="partners">
+    <section class="section">
+      <h2>Partners</h2>
+      {groups.map((group) => (
+        <>
+          <h3>{group.heading}</h3>
+          {group.people.map((p) => (
+            <article class="partner">
+              <div class="partner__photo"><Image src={photo(p.image)} alt={p.alt || p.name} width={200} densities={[1, 2]} /></div>
+              <div>
+                <h4>{p.name}</h4>
+                <p class="partner__role">{p.role.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+                <p class="partner__bio">{p.bio}</p>
+              </div>
+            </article>
+          ))}
+        </>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .panels { padding-bottom: 0; }
+  .founders { display: grid; grid-template-columns: minmax(0, 68.5fr) minmax(0, 31.5fr); gap: 32px; margin-bottom: 170px; padding: 30px; background: #faf9f5; }
+  .founders > div { padding: 30px; }
+  .founders__text { display: flex; flex-direction: column; justify-content: center; }
+  .founders__text p { margin: 0 0 19.2px; }
+  .founders__text p:last-child { margin-bottom: 46px; }
+  .founders__photo :global(img) { margin-bottom: 20px; }
+  .founders__photo p { margin: 0 0 20px; color: #000; font-size: 22px; }
+  .panel { position: relative; display: grid; gap: 32px; padding: 100px 50px; }
+  .panel h2 { margin-bottom: 15px; }
+  .panel p { margin: 0; }
+  .panel__image { position: relative; }
+  .panel__image :global(img) { position: absolute; width: 600px; max-width: 100%; box-shadow: 10px 10px 8px 8px #867d6d69; }
+  .panel--vision { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 170px; background: var(--color-beige); }
+  .panel--vision .panel__image :global(img) { top: -154px; right: 26px; }
+  .panel--mission { grid-template-columns: minmax(0, 752fr) minmax(0, 496fr); margin-bottom: 170px; background: var(--color-cream); }
+  .panel--mission .panel__image :global(img) { top: -169px; right: -11px; }
+  .panel--faith { grid-template-columns: minmax(0, 496fr) minmax(0, 752fr); margin-bottom: 80px; background: #efeae1; }
+  .panel--faith .panel__image :global(img) { top: -169px; right: 8px; }
+  .partners { background: var(--color-cream); }
+  .partners .section { padding-top: 80px; }
+  .partners h2 { margin-bottom: 20px; font-size: 52px; }
+  .partners h3 { margin-bottom: 20px; font-size: 23px; font-weight: 700; }
+  .partner { display: flex; gap: 30px; margin-bottom: 50px; padding: 40px; border: 1px solid #ececec; background: #fff; box-shadow: 0 0 20px 0 #0000001c; }
+  .partner__photo { flex: none; width: 200px; }
+  .partner h4 { margin-bottom: 5px; font-size: 28px; }
+  .partner__role { margin: 0 0 20px; font-size: 16px; }
+  .partner__bio { margin: 0; white-space: pre-line; }
+  @media (max-width: 1119px) {
+    .panels { padding-top: 30px; }
+    .panel__image :global(img) { position: static; }
+  }
+  @media (max-width: 1023px) {
+    .panel { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 767px) {
+    .founders { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 40px; }
+    .founders__text { padding-top: 0 !important; }
+    .panel--vision { margin-bottom: 27px; }
+    .panel--mission { margin-bottom: 40px; }
+    .partner { flex-direction: column; }
+  }
+</style>

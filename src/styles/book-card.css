@@ -1,0 +1,9 @@
+/* Used by BookCard.astro and by the results on /search/ */
+.book-card { position: relative; overflow: hidden; }
+.book-card img { display: block; width: 100%; height: auto; }
+.book-card--crop img { aspect-ratio: 297 / 459; object-fit: cover; }
+.book-card__ribbon { position: absolute; top: 0; left: 0; right: 0; margin: 0; padding: 2px 8px; background: #bf3a2e; color: #fff; text-align: center; }
+.book-card__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--color-accent); text-align: center; opacity: 0; transition: opacity 500ms; }
+.book-card__overlay:hover, .book-card__overlay:focus-within { opacity: 0.95; }
+.book-card__more { margin-bottom: 10px; color: #fff; font-size: 18px; }
+.book-card__soon { margin: 0; color: #fff; font-size: 22px; font-weight: 600; }

@@ -1,0 +1,38 @@
+// wrangler.jsonc — Cloudflare Workers config for hunterentertainmentnetwork.com
+// Static pages come from dist/ (npm run build). The Worker in worker/index.js
+// only runs for the paths in assets.run_worker_first (form handler, manuscript downloads).
+{
+  "name": "hunterentertainmentnetwork",
+  "account_id": "2db90d096d00b8ac873e13f5dce08fdc",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/forms/*", "/manuscripts/*"]
+  },
+  "vars": {
+    "FROM_EMAIL": "noreply@hunterentertainmentnetwork.com",
+    "FROM_NAME": "Hunter Entertainment Network Website",
+    "SUBJECT": "New Message - Hunter Entertainment Network",
+    // Cloudflare Turnstile: leave empty until go-live (turns it off). At go-live set "hunterentertainmentnetwork.com,www.hunterentertainmentnetwork.com"
+    // (the widget's hostnames) together with TURNSTILE_SITEKEY in src/data/site.ts and the TURNSTILE_SECRET secret.
+    "TURNSTILE_HOSTNAMES": ""
+  },
+  // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hunterentertainmentnetwork-leads",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Private bucket for manuscripts (downloaded through the /manuscripts/ link in the email)
+  "r2_buckets": [{ "binding": "MANUSCRIPTS", "bucket_name": "hunterentertainmentnetwork-manuscripts" }],
+  // At most 10 file uploads a minute per visitor
+  "ratelimits": [{ "name": "UPLOAD_LIMIT", "namespace_id": "5801", "simple": { "limit": 10, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostArchive from './PostArchive.astro';
+import { bookUrl, excerpt, type Book } from '../../lib/content';
+import { BOOKS_PER_PAGE } from '../../lib/book-category';
+interface Props { slug: string; name: string; books: Book[]; page: number }
+const { slug, name, books, page } = Astro.props;
+const cards = books.slice((page - 1) * BOOKS_PER_PAGE, page * BOOKS_PER_PAGE).map((b) => ({ href: bookUrl(b), title: b.data.title, image: b.data.cover, alt: b.data.coverAlt || b.data.title, date: b.data.added, text: excerpt(b.body) }));
+---
+<BaseLayout title={page > 1 ? `${name} – Page ${page}` : name} description={`${name} from Hunter Entertainment Network.`} noindex>
+  <PostArchive heading={`Category: ${name}`} cards={cards} pages={{ base: `/book-category/${slug}/`, current: page, last: Math.ceil(books.length / BOOKS_PER_PAGE) }} />
+</BaseLayout>

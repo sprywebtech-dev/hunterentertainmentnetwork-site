@@ -1,0 +1,9 @@
+---
+import BookCategory from '../../../../components/sections/BookCategory.astro';
+import { bookCategories, BOOKS_PER_PAGE } from '../../../../lib/book-category';
+import { morePages } from '../../../../lib/books-pages';
+export async function getStaticPaths() {
+  return (await bookCategories()).flatMap((c) => morePages(c.books, BOOKS_PER_PAGE).map(({ page }) => ({ params: { category: c.slug, page: String(page) }, props: { ...c, page } })));
+}
+---
+<BookCategory {...Astro.props} />

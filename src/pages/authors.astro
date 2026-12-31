@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PersonCard from '../components/cards/PersonCard.astro';
+import { authorPhoto, authorUrl, getAuthors } from '../lib/content';
+const authors = await getAuthors();
+/** First letter of the last name, ignoring titles after the name such as Jr., III or Ph.D. */
+const letter = (name: string) => {
+  const words = name.replace(/,/g, ' ').split(/\s+/).filter((w) => w && !/^(jr|sr|i{2,3}|iv|v|md|do|dds|dvm|phd|edd|dba|jd|ma|ms|mba|med|mph|msw|mfa|cpa|pe|rn|lpn|dmin|thd)$/i.test(w.replace(/\./g, '')));
+  return (words.at(-1) ?? name).normalize('NFD').replace(/[^a-z]/gi, '').charAt(0).toUpperCase();
+};
+---
+<BaseLayout title="Authors" description="Get to know the authors of Hunter Entertainment Network and browse their books, A to Z by last name.">
+  <h1 class="visually-hidden">Authors</h1>
+  <section class="section intro">
+    <p>Get to know our amazing authors here at Hunter Entertainment Network and follow them on social media to see where they will be conducting book signings, speaking engagements, and interviews. Drop them a special "thank you" if their books have inspired you in any way.</p>
+  </section>
+  <section class="section list">
+    <p id="letters">Browse by Last Name:</p>
+    <div class="letters" role="group" aria-labelledby="letters">
+      {['All', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((l) => <button type="button" data-letter={l} aria-pressed={l === 'All' ? 'true' : 'false'}>{l}</button>)}
+    </div>
+    <p class="none" role="status" data-none hidden>No authors found for the selected letter.</p>
+    <ul class="grid people">
+      {authors.map((a) => <li data-last={letter(a.data.name)}><PersonCard href={authorUrl(a.id)} name={a.data.name} {...authorPhoto(a)} /></li>)}
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-letter]')];
+  const people = [...document.querySelectorAll<HTMLElement>('[data-last]')];
+  const none = document.querySelector<HTMLElement>('[data-none]')!;
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const letter = button.dataset.letter;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    people.forEach((p) => (p.hidden = letter !== 'All' && p.dataset.last !== letter));
+    none.hidden = people.some((p) => !p.hidden);
+  }));
+</script>
+
+<style>
+  .intro { padding-bottom: 0; }
+  .intro p { margin: 0 0 40px; padding: 50px max(50px, 50% - 480px); background: var(--color-beige); text-align: center; }
+  .list { padding-top: 0; }
+  .list > p { margin: 0; text-align: center; }
+  .letters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; padding: 20px 0; justify-content: center; }
+  .letters button { min-width: 40px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; color: #000; font-size: 14px; line-height: 16px; cursor: pointer; transition: all 300ms; }
+  .letters button:hover, .letters button[aria-pressed='true'] { border-color: #007cba; background: #007cba; color: #fff; }
+  .people { --cols: 6; --gap: 0; }
+  @media (max-width: 1119px) { .people { --cols: 4; } }
+  @media (max-width: 1023px) { .people { --cols: 3; } }
+  @media (max-width: 767px) { .people { --cols: 2; } }
+  @media (max-width: 479px) { .people { --cols: 1; } }
+</style>

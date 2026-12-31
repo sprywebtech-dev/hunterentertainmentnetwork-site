@@ -1,0 +1,32 @@
+---
+/** Book search box and author name box (src/scripts/site.ts fills in the author suggestions). */
+interface Props { id: string; kind: 'book' | 'author' }
+const { id, kind } = Astro.props;
+import Icon from './Icon.astro';
+---
+{kind === 'book' ? (
+  <form class="search" action="/search/" method="get" role="search">
+    <label class="visually-hidden" for={id}>Search for:</label>
+    <input id={id} name="s" type="search" placeholder="Search Title or Subject..." required />
+    <button type="submit" aria-label="Search"><Icon name="search" size={18} /></button>
+  </form>
+) : (
+  <div class="author-search" data-author-search>
+    <label class="visually-hidden" for={id}>Author name</label>
+    <input id={id} type="text" placeholder="Start Typing Author Name..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls={`${id}-list`} />
+    <ul id={`${id}-list`} role="listbox" hidden></ul>
+  </div>
+)}
+
+<style>
+  .search { display: flex; width: 100%; height: 42px; border: 1px solid var(--color-text); border-radius: 2px; background: #fff; }
+  .search input { flex: 1; min-width: 0; padding: 0 16px; border: 0; background: none; color: #000; font-size: 19.2px; appearance: none; }
+  .search button { display: flex; align-items: center; justify-content: center; width: 42px; border: 0; background: #f3f3f3; color: #57534e; cursor: pointer; }
+  input::placeholder { color: #757575; opacity: 1; }
+  .author-search { position: relative; width: 100%; text-align: left; }
+  .author-search input { width: 100%; height: 42px; padding: 8px; border: 1px solid #767676; border-radius: 2px; background: #fff; color: #000; font-size: 19.2px; }
+  .author-search ul { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; max-height: 300px; margin: 0; padding: 0; overflow-y: auto; border: 1px solid #ccc; background: #fff; box-shadow: 0 4px 10px rgb(0 0 0 / 10%); list-style: none; }
+  .author-search :global(li a), .author-search :global(li span) { display: block; padding: 8px; border-bottom: 1px solid #eee; color: var(--color-text); text-decoration: none; }
+  .author-search :global(li a:hover), .author-search :global(li a:focus) { background: var(--color-beige); }
+  .author-search :global(li span) { color: #666; font-style: italic; }
+</style>

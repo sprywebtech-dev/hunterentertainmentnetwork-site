@@ -1,0 +1,51 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../../components/sections/PageBanner.astro';
+import ProfilePanel from '../../components/cards/ProfilePanel.astro';
+import { SITE } from '../../data/site';
+import { breadcrumbs, describe, getArtists, plainText } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getArtists()).map((artist) => ({ params: { slug: artist.id }, props: { artist } }));
+}
+const { artist } = Astro.props;
+const { name, photo, photoAlt, albums } = artist.data;
+const { Content } = await render(artist);
+const share = await getImage({ src: photo, width: Math.min(800, photo.width), format: 'jpg' });
+const url = `/hunter-artist/${artist.id}/`;
+const description = describe(plainText(artist.body) || `${albums.map((a) => a.title).join(', ')}: ${name}.`);
+const schema = [
+  { '@type': 'MusicGroup', '@id': `${SITE.url}${url}#artist`, name, url: SITE.url + url, image: SITE.url + share.src, album: albums.map((a) => ({ '@type': 'MusicAlbum', name: a.title, ...(a.buyUrl && { url: a.buyUrl }) })) },
+  breadcrumbs(SITE.url, [['Music Artists', '/music-artists/'], [name, url]]),
+];
+---
+<BaseLayout title={name} description={description} image={share.src} schema={schema}>
+  <PageBanner title={name} bold={false} overlay={0.8} />
+  <div class="section artist">
+    <ProfilePanel name={name} src={photo} alt={photoAlt || name} imageWidth={200} split="283px minmax(0, 1fr)" linkLabel="See Music By This Artist" linkHref="#music-by-this-artist"><Content /></ProfilePanel>
+  </div>
+  <section class="section albums" id="music-by-this-artist">
+    <h2>Music By: {name}</h2>
+    <ul class="grid albums__grid">
+      {albums.map((a) => (
+        <li>
+          <h3>{a.title}</h3>
+          <Image src={a.cover} alt={a.coverAlt || a.title} widths={[410, 720]} sizes="(max-width: 479px) 90vw, (max-width: 767px) 45vw, 410px" />
+          {a.buyUrl && <a class="btn btn--dark btn--sm" href={a.buyUrl} aria-label={`Buy ${a.title}`}>Buy Now</a>}
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .artist { padding-bottom: 0; }
+  .albums { padding: 20px var(--section-x) 100px; }
+  .albums__grid { --cols: 3; }
+  h3 { margin-bottom: 15px; font-size: 22px; }
+  li :global(img) { display: block; margin-bottom: 15px; }
+  @media (max-width: 767px) { .albums__grid { --cols: 2; } }
+  @media (max-width: 479px) { .albums__grid { --cols: 1; } }
+</style>

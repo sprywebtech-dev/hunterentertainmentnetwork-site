@@ -1,0 +1,17 @@
+---
+/** "Leave a Review" on books and "Leave a Reply" on posts. Sent by email like the other forms. */
+import Form, { type Field } from '../ui/Form.astro';
+interface Props { title: string; id: string; formName: string; fields: Field[]; submitLabel: string; success: string }
+const { title, ...form } = Astro.props;
+---
+<div class="reply">
+  <h2>{title}</h2>
+  <p>Your email address will not be published.<br />Required fields are marked *</p>
+  <Form {...form} gap="16px" />
+</div>
+
+<style>
+  .reply { max-width: 600px; }
+  h2 { font-size: 24px; }
+  p { margin: 19.2px 0 35px; color: #374151; }
+</style>

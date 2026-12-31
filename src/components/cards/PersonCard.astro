@@ -1,0 +1,17 @@
+---
+/** Portrait with the name across the bottom (authors and artists lists). */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { href: string; name: string; src: ImageMetadata; alt: string }
+const { href, name, src, alt } = Astro.props;
+---
+<a class="person" href={href}>
+  <Image src={src} alt={alt} width={200} densities={[1, 2]} />
+  <span>{name}</span>
+</a>
+
+<style>
+  .person { position: relative; display: block; width: fit-content; max-width: 200px; overflow: hidden; transition: 200ms ease-in-out; }
+  .person :global(img) { display: block; width: 200px; }
+  .person span { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 2px; background: #0000008f; color: #fff; text-align: center; }
+</style>

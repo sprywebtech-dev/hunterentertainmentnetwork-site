@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BookList from '../../components/sections/BookList.astro';
+import { listedBooks, PER_PAGE } from '../../lib/books-pages';
+const books = await listedBooks();
+---
+<BaseLayout title="Books from Hunter Entertainment Network" description={`Browse faith-based books from the authors of Hunter Entertainment Network and search by title, subject or author.`}>
+  <BookList books={books.slice(0, PER_PAGE)} current={1} last={Math.ceil(books.length / PER_PAGE)} />
+</BaseLayout>

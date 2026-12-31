@@ -1,0 +1,142 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../../assets/images/home/hen-logo-black-cropped.png';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import { SITE, SOCIALS } from '../../data/site';
+
+type Sub = { label: string; note?: string; href: string; icon: IconName; popup?: string };
+type Item = { label: string; href?: string; title?: string; links?: Sub[]; extra?: Sub };
+const menu: Item[] = [
+  { label: 'Home', href: '/' },
+  { label: 'About Hunter Entertainment Network', href: '/about-hunter-entertainment-network/' },
+  {
+    label: 'Books',
+    title: 'Books from Hunter Entertainment Network',
+    links: [
+      { label: 'Browse our Books', note: 'Books from our authors.', href: '/books-from-hunter-entertainment/', icon: 'book' },
+      { label: 'Book Bundles', note: 'Save Big With A book Bundle', href: '/book-bundles/', icon: 'books' },
+      { label: 'Hunter Heart Kids', note: "Our collection of children's books.", href: '/hunter-heart-kids/', icon: 'heart' },
+    ],
+    extra: { label: 'Search for a Book or Author', href: '/search/', icon: 'search', popup: 'search-popup' },
+  },
+  {
+    label: 'Authors',
+    title: 'Our Authors and Artists',
+    links: [
+      { label: 'Browse our Authors', note: 'Authors from Hunter Entertainment Network', href: '/authors/', icon: 'book' },
+      { label: 'Browse our Artists', note: 'Artists from Hunter Entertainment Network', href: '/music-artists/', icon: 'music' },
+      { label: 'Send Us Your Manuscript', note: 'Have a manuscript? Send it to us here.', href: '#contact', icon: 'file', popup: 'manuscript-popup' },
+    ],
+  },
+  { label: 'Missions', href: '/missions/' },
+  { label: 'Testimonials', href: '/testimonials/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'Contact Us', href: '#contact' },
+];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="header" data-header>
+  <div class="header__top">
+    <div class="header__bar">
+      <a class="header__name" href="/">{SITE.name}</a>
+      <div class="header__socials">
+        {SOCIALS.filter((s) => s.inHeader).map((s) => (
+          <a href={s.href} aria-label={s.name}><Icon name={s.icon} size={20} /></a>
+        ))}
+      </div>
+    </div>
+  </div>
+  <a class="header__logo" href="/" data-logo><Image src={logo} alt="HEN Logo" width={100} height={100} densities={[1]} loading="eager" /></a>
+  <nav class="menu" aria-label="Main menu">
+    <button class="menu__toggle" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="Menu" data-menu-toggle><span></span></button>
+    <ul class="menu__list" id="main-menu">
+      {menu.map((item, i) => item.links ? (
+        <li class="menu__item menu__item--drop" data-drop>
+          <button class="menu__link" type="button" aria-expanded="false" aria-controls={`submenu-${i}`} data-drop-toggle>
+            {item.label}<svg class="menu__arrow" viewBox="0 0 11 6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m.5.5 5 5 5-5" /></svg>
+          </button>
+          <div class="drop" id={`submenu-${i}`}>
+            <p class="drop__title">{item.title}</p>
+            <ul class="drop__links">
+              {item.links.map((l) => (
+                <li>
+                  <a class="drop__link" href={l.href} data-popup={l.popup}>
+                    <Icon name={l.icon} size={20} />
+                    <span>{l.label}<small>{l.note}</small></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {item.extra && (
+              <a class="drop__link drop__link--extra" href={item.extra.href} data-popup={item.extra.popup}>
+                <Icon name={item.extra.icon} size={20} /><span>{item.extra.label}</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ) : (
+        <li class="menu__item"><a class="menu__link" href={item.href} aria-current={item.href === path ? 'page' : undefined}>{item.label}</a></li>
+      ))}
+      <li class="menu__item menu__item--search"><a class="menu__link" href="/search/" data-popup="search-popup">Search<Icon name="search" size={15} /></a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; background: #fff; box-shadow: 0 0 6px 1px #00000025; }
+  .header__top { width: 100%; background: #000; }
+  .header__bar { display: flex; justify-content: space-between; align-items: flex-start; max-width: 1440px; margin: 0 auto; padding: 13px 0; }
+  .header__name { color: #fff; font: 500 19.2px/1.4 var(--font-accent); text-decoration: none; }
+  .header__socials { display: flex; gap: 14px; }
+  .header__socials a { display: flex; color: #fff; transition: transform 300ms, opacity 300ms; }
+  .header__socials a:hover { transform: scale(1.1); opacity: 0.8; }
+  .header__logo { position: relative; display: block; width: 100px; height: 100px; }
+  .menu__list { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+  .menu__item { position: relative; }
+  .menu__link { display: flex; align-items: center; padding: 20px; border: 0; background: none; color: #000; font: 500 17px/1 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .menu__link:hover, .menu__item--drop:hover > .menu__link { color: var(--color-accent); }
+  .menu__item--drop > .menu__link { padding-right: 17px; }
+  .menu__arrow { width: 11px; height: 6px; margin-left: 6px; transition: rotate 300ms; }
+  .is-open .menu__arrow { rotate: 180deg; }
+  .menu__item--search .menu__link { margin-left: 15px; padding: 10px; }
+  .menu__item--search :global(.icon) { margin-left: 7px; color: var(--color-text); }
+  .menu__toggle { display: none; }
+  .drop__title { margin: 0; padding: 20px 30px; background: #000; color: #fff; font-size: 17px; font-weight: 700; line-height: 25px; }
+  .drop__links { margin: 0; padding: 0; list-style: none; }
+  .drop__link { display: flex; gap: 10px; padding: 15px 30px; color: #000; font-size: 17px; line-height: 25px; text-decoration: none; }
+  .drop__link :global(.icon) { flex: none; margin-top: 4px; }
+  .drop__link small { display: block; color: var(--color-text); font-size: 14px; line-height: 21px; }
+
+  @media (min-width: 1024px) {
+    .drop { position: absolute; top: calc(100% + 20px); left: 0; min-width: 100%; width: max-content; overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 10px 50px #00000040; opacity: 0; visibility: hidden; transition: opacity 300ms, visibility 300ms; }
+    /* bridges the gap under the header so the menu stays open while the pointer moves to it */
+    .menu__item--drop.is-open::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 24px; }
+    .is-open > .drop { opacity: 1; visibility: visible; }
+    .drop__links { display: grid; gap: 10px; padding: 20px 0; }
+    .drop__link:hover { background: var(--color-beige); }
+    .drop__link--extra { padding-block: 25px; background: var(--color-beige); }
+    .drop__link--extra:hover { color: var(--color-accent); }
+  }
+  @media (max-width: 1440px) { .header__bar { padding-inline: 0; } }
+  @media (max-width: 1119px) { .header__bar { padding-inline: 15px; } .menu__link { padding-inline: 17px; } }
+  @media (max-width: 1023px) {
+    .menu { margin-bottom: 10px; }
+    .menu__toggle { position: relative; display: block; width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+    .menu__toggle span, .menu__toggle span::before, .menu__toggle span::after { position: absolute; left: 0; width: 32px; height: 4px; background: #000; transition: transform 200ms, opacity 200ms; }
+    .menu__toggle span { top: 14px; }
+    .menu__toggle span::before { content: ''; top: -10px; }
+    .menu__toggle span::after { content: ''; top: 10px; }
+    .menu__toggle[aria-expanded='true'] span { transform: rotate(45deg); }
+    .menu__toggle[aria-expanded='true'] span::before { transform: translateY(10px) scaleX(0); }
+    .menu__toggle[aria-expanded='true'] span::after { transform: translateY(-10px) rotate(-90deg); }
+    .menu__list { position: absolute; top: 100%; left: 0; right: 0; display: none; max-height: calc(100dvh - 100%); overflow-y: auto; background: #fff; }
+    .menu__toggle[aria-expanded='true'] + .menu__list { display: block; max-height: calc(100dvh - 190px); }
+    .menu__item { border-bottom: 1px solid #e5e7eb; }
+    .menu__link, .menu__item--drop > .menu__link { width: 100%; justify-content: space-between; padding: 20px; font-size: 17px; }
+    .menu__item--search .menu__link { justify-content: center; margin: 0; padding: 20px; }
+    .drop { display: none; }
+    .is-open > .drop { display: block; }
+    .drop__link { padding: 13px 30px; border-top: 1px solid #e5e7eb; }
+  }
+  @media (max-width: 767px) { .header__name { font-size: 16px; } }
+</style>

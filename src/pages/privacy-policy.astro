@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/sections/PageBanner.astro';
+import { Content } from '../data/privacy.md';
+---
+<BaseLayout title="Privacy Policy" description="How Hunter Entertainment Network collects, uses and protects the information you share on this website.">
+  <PageBanner title="Privacy Policy" />
+  <section class="section"><div class="prose policy"><Content /></div></section>
+</BaseLayout>
+
+<style>
+  /* Column layout: space above and below each paragraph adds up, as on the original page */
+  .policy { display: flex; flex-direction: column; }
+  .policy > :global(:first-child) { margin-top: 19.2px; }
+  .policy > :global(:last-child) { margin-bottom: 19.2px; }
+</style>

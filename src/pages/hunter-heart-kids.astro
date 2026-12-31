@@ -1,0 +1,28 @@
+---
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookCard from '../components/cards/BookCard.astro';
+import logo from '../assets/images/site/hunter-heart-kids-logo-transparent-opz.webp';
+import background from '../assets/images/site/hunter-heart-kids-page-header-bg-opz.webp';
+import { getBooks } from '../lib/content';
+const books = (await getBooks()).filter((b) => b.data.kids);
+const bg = await getImage({ src: background, format: 'webp', quality: 70 });
+---
+<BaseLayout title="Hunter Heart Kids" description="Collection of children’s books by authors at Hunter Entertainment Network. Books are available for purchase from amazon.com">
+  <div class="kids-banner" style={`--bg: url("${bg.src}")`}>
+    <h1><Image src={logo} alt="Hunter Heart Kids" width={250} densities={[1, 1.5]} loading="eager" /></h1>
+  </div>
+  <section class="section kids">
+    <ul class="grid kids__grid">{books.map((book, i) => <li><BookCard book={book} eager={i < 4} sizes="(max-width: 479px) 90vw, (max-width: 767px) 45vw, 305px" /></li>)}</ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .kids-banner { display: flex; justify-content: center; padding: 18px var(--section-x); background: linear-gradient(#fff9, #fff9), var(--bg) center / cover no-repeat; }
+  h1 { line-height: 0; }
+  .kids { padding-top: 40px; }
+  .kids__grid { --cols: 4; --gap: 0; }
+  @media (max-width: 1023px) { .kids__grid { --cols: 3; } }
+  @media (max-width: 767px) { .kids__grid { --cols: 2; } }
+  @media (max-width: 479px) { .kids__grid { --cols: 1; } }
+</style>

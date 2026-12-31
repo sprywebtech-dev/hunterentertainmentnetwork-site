@@ -1,0 +1,22 @@
+---
+/** Title band with the faded books photo behind it. */
+import { getImage } from 'astro:assets';
+import background from '../../assets/images/site/books-template-header-background-rsz.webp';
+interface Props { title: string; /** Bold title with extra space under it */ bold?: boolean; overlay?: number; tag?: 'h1' | 'p'; class?: string }
+const { title, bold = true, overlay = 0.9, tag: Tag = 'h1', class: className } = Astro.props;
+const bg = await getImage({ src: background, format: 'webp', quality: 70 });
+---
+<div class:list={['banner', { 'banner--bold': bold }, className]} style={`--banner-image: url("${bg.src}"); --banner-overlay: ${overlay}`}>
+  <div class="banner__inner">
+    <Tag class="banner__title">{title}</Tag>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .banner { position: relative; background: #000 var(--banner-image) center / cover no-repeat; }
+  .banner::before { content: ''; position: absolute; inset: 0; background: var(--color-beige); opacity: var(--banner-overlay); }
+  .banner__inner { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 1440px; margin: 0 auto; padding: 60px var(--section-x); text-align: center; }
+  .banner__title { margin: 0; color: #000; font-size: 36px; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+  .banner--bold .banner__title { margin-bottom: 10px; font-weight: 700; }
+</style>

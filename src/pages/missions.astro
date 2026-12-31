@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/sections/PageBanner.astro';
+import children from '../assets/images/missions/children-playing-missions-page.webp';
+import asianAccess from '../assets/images/missions/asianaccess-logo.webp';
+import lionsLight from '../assets/images/missions/lions-light-int-opz.webp';
+import pray4 from '../assets/images/missions/pray-4-nations-opz.webp';
+---
+<BaseLayout title="Missions" description="Hunter Entertainment Network is more than just a publishing company. We “Offer God’s Heart to a Dying World” through writing, music, and movies.">
+  <PageBanner title="Missions" />
+  <section class="section">
+    <div class="intro">
+      <Image class="intro__image" src={children} alt="Children Playing" width={600} densities={[1, 2]} loading="eager" />
+      <p class="intro__lead">FOR EVERY PRODUCT SOLD, HUNTER ENTERTAINMENT NETWORK WILL GIVE A PORTION TO MISSIONARY/HUMANITARIAN EFFORTS AROUND THE WORLD.</p>
+      <p>Hunter Entertainment Network exists as more than just a publishing company, production team, and media outlet. As we purpose to "Offer God's Heart to a Dying World" through the inspired gifts of writing, music, and movies, we desire to give back to this same effort through some very important Missionary &amp; Humanitarian organizations around the world. Please read their Mission statements below and visit their websites to learn more about these most important causes around the globe.</p>
+    </div>
+  </section>
+
+  <div class="cream">
+    <section class="section asian-access prose">
+      <h2 class="logo"><a href="https://www.asianaccess.org/"><Image src={asianAccess} alt="Asian Access Logo" width={538} densities={[1, 1.5]} /></a></h2>
+      <h3>Our Vision</h3>
+      <p>"To see a vibrant community of servant leaders with vision, character, and competence leading the church across Asia."</p>
+      <h3>Our Mission</h3>
+      <p>"To identify, develop, and release emerging kingdom leaders to unite the church, multiply leaders, and congregations, and extend the transforming power of the Gospel of Jesus Christ."</p>
+      <p><strong>Website:</strong>. <a href="https://www.asianaccess.org">www.asianaccess.org</a></p>
+      <p><strong>President, Joe Handley</strong></p>
+      <p>In 2011, after the devastating earthquake/tsunami that hit the Sendai region of Japan, Hunter Entertainment Network partnered with Asian Access to supply immediate assistance to pastors on the ground with resources to help thousands of displaced residents with water, food, clothes, and shelter, along with emotional and spiritual support. Founder &amp; CEO, Chris Hunter gathered a group of local Seattle artists, producers &amp; musicians to compile a single entitled, "He Reigns Over All the Earth" on the project Operation Rising Sun, From Seattle to Japan: Seattle Artists United. 100% of the proceeds from this song have been distributed to Asian Access and will continue to be for the life of the song for long-term support efforts, especially in the area of nuclear exposure from the Fukushima Nuclear Power Plant breach. Thank you for your continued support in the purchasing of this phenomenal song, but more importantly, please keep the Sendai region of Japan in your prayers, as efforts will continue for decades to come.</p>
+      <p><strong>"He Reigns Over All The Earth"</strong> music video: <a href="https://www.youtube.com/watch?v=KuCu_vI6nXs&list=PL66B8BE12A5EEA62A&index=18">https://www.youtube.com/watch?v=KuCu_vI6nXs&amp;list=PL66B8BE12A5EEA62A&amp;index=18</a></p>
+    </section>
+  </div>
+
+  <section class="section lions">
+    <h2>Lion's Light International</h2>
+    <div class="split">
+      <div><Image src={lionsLight} alt="Lion's Light International Logo" width={350} densities={[1, 2]} /></div>
+      <div class="split__text prose">
+<h3>Our Mission</h3><p>"Then Jesus spoke to them again, saying: I am the light of the world.<br />He who follows Me shall not walk in darkness, but have the light of<br />life." John 8:12 (NKJV)</p><p>Lion's Light International exists to extend prayer and a global voice of<br />encouragement, exhortation, and edification through instilling help,<br />hope, healing, and the Heart of Jesus.</p><p>Website: <a href="https://lionslightinternational.org/">www.lionslightinternational.org</a></p><p><strong>Founder, Lori Jéan Bleiweiss-Medina</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="cream">
+    <section class="section">
+      <div class="split">
+        <div class="pray"><h2>Pray 4 The Nations</h2><Image src={pray4} alt="Pray 4 Nations Logo" width={350} densities={[1, 2]} /></div>
+        <div class="split__text split__text--pray prose">
+<p><strong>Prayer | Unity | Discipleship</strong></p><p>“… the kingdom of heaven is like a net that was thrown into the sea and<br />gathered fish of every kind.” Matthew 13:47</p><p>Our mission is to honor God by igniting a global prayer movement,<br />empowering all sectors of society to disciple nations for Christ. We<br />forge strategic prayer partnerships worldwide, promote resource sharing,<br />and foster unity among believers. Together, we address pressing needs,<br />share vision, and bolster ministries in their quest for enduring<br />transformation in every corner of the globe.</p><p>Website: <a href="https://pray4thenations.net">www.pray4thenations.net</a><br /><strong>Founder, Dee McGinnis</strong></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .intro { display: flex; flex-direction: column; align-items: center; padding: 50px 40px 77px; background: var(--color-beige); text-align: center; }
+  .intro__image { margin-bottom: 40px; }
+  .intro p { max-width: 800px; margin: 0; }
+  .intro .intro__lead { margin-bottom: 40px; font-weight: 700; }
+  .cream { background: var(--color-cream); }
+  .asian-access { max-width: 800px; padding-top: 80px; }
+  .logo { margin-bottom: 40px !important; line-height: 1; }
+  .logo + h3 { margin-top: 0; }
+  .lions { padding-top: 80px; }
+  .lions h2 { margin-bottom: 20px; }
+  .split { display: grid; grid-template-columns: minmax(0, 440fr) minmax(0, 908fr); gap: 32px; }
+  .split__text { max-width: 523px; }
+  .split__text--pray { max-width: 546px; margin-top: 98px; }
+  .pray { text-align: center; }
+  .pray h2 { margin-bottom: 20px; }
+  @media (max-width: 767px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .split__text--pray { margin-top: 0; }
+    .intro { padding: 30px 15px; }
+  }
+</style>

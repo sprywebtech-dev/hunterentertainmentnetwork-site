@@ -1,0 +1,94 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/sections/PageBanner.astro';
+import ReplyForm from '../components/sections/ReplyForm.astro';
+import Icon from '../components/ui/Icon.astro';
+import { SITE } from '../data/site';
+import { commentForm } from '../data/forms';
+import { breadcrumbs, CATEGORIES, describe, getPosts, plainText, postUrl } from '../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  // newest first, so the next item in the list is the previous (older) post
+  return posts.map((post, i) => ({ params: { post: post.id }, props: { post, previous: posts[i + 1], next: posts[i - 1] } }));
+}
+const { post, previous, next } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const share = await getImage({ src: data.image, width: Math.min(1200, data.image.width), format: 'jpg' });
+const url = SITE.url + postUrl(post);
+const day = data.date.getUTCDate();
+const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th';
+const date = `${data.date.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' })} ${day}${suffix}, ${data.date.getUTCFullYear()}`;
+const description = describe(plainText(post.body));
+const u = encodeURIComponent(url), t = encodeURIComponent(data.title);
+const shares = [
+  { name: 'Facebook', icon: 'share-facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'X', icon: 'share-x', href: `https://x.com/intent/post?url=${u}&text=${t}` },
+  { name: 'LinkedIn', icon: 'share-linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { name: 'Email', icon: 'share-email', href: `mailto:?subject=${t}&body=${u}` },
+  { name: 'Reddit', icon: 'share-reddit', href: `https://www.reddit.com/submit?url=${u}&title=${t}` },
+  { name: 'WhatsApp', icon: 'share-whatsapp', href: `https://wa.me/?text=${t}%20${u}` },
+] as const;
+const schema = [
+  { '@type': 'BlogPosting', '@id': `${url}#article`, headline: data.title, description, url, image: SITE.url + share.src, datePublished: data.date.toISOString().slice(0, 10), author: { '@id': `${SITE.url}/#organization` }, publisher: { '@id': `${SITE.url}/#organization` } },
+  breadcrumbs(SITE.url, [['Blog', '/blog/'], [data.title, postUrl(post)]]),
+];
+---
+<BaseLayout title={data.title} description={description} image={share.src} type="article" schema={schema}>
+  <PageBanner title={data.title} />
+  <article class="section post">
+    <Image class="post__image" src={data.image} alt={data.imageAlt || data.title} widths={[480, 900, 1400]} sizes="(max-width: 960px) 95vw, 900px" loading="eager" fetchpriority="high" />
+    <ul class="post__meta">
+      <li><Icon name="user" size={18} />Hunter Entertainment Network Staff</li>
+      <li><Icon name="calendar" size={18} /><time datetime={data.date.toISOString().slice(0, 10)}>{date}</time></li>
+    </ul>
+    <div class="post__share">
+      <strong>Share:</strong>
+      <ul>{shares.map((s) => <li><a href={s.href} aria-label={`Share by ${s.name}`}><Icon name={s.icon} size={52} /></a></li>)}</ul>
+    </div>
+    <div class="post__body prose"><Content /></div>
+    <p class="post__meta post__cats"><span><Icon name="folder" size={18} /><strong>Listed Under:</strong></span> {data.categories.map((c, i) => <>{i > 0 && ', '}<a href={`/category/${c}/`}>{CATEGORIES[c] ?? c}</a></>)}</p>
+    <ReplyForm title="Leave a Reply" id="comment-form" formName="Blog Comment Form" fields={commentForm} submitLabel="Post Comment" success="Thank you! Your comment has been received." />
+  </article>
+  <nav class="section adjacent" aria-label="More posts">
+    <div>{previous && <a href={postUrl(previous)}><Icon name="arrow-circle-left" size={24} /><span><small>Previous Post</small>{previous.data.title}</span></a>}</div>
+    <div>{next && <a class="adjacent__next" href={postUrl(next)}><span><small>Next Post</small>{next.data.title}</span><Icon name="arrow-circle-right" size={24} /></a>}</div>
+  </nav>
+</BaseLayout>
+
+<style>
+  .post { max-width: 960px; padding-bottom: 0; }
+  .post__image { display: block; width: 100%; margin-bottom: 30px; }
+  .post__meta { display: flex; flex-wrap: wrap; gap: 4px 25px; margin: 0 0 20px; padding: 0; color: #000; list-style: none; }
+  .post__meta li, .post__meta span { display: flex; align-items: center; gap: 6px; }
+  .post__cats { gap: 6px; margin-bottom: 30px; }
+  .post__cats a { text-decoration: none; }
+  .post__share { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; }
+  .post__share strong { font-size: 24px; }
+  .post__share ul { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .post__share a { display: flex; padding: 15px; background: var(--color-beige); color: #000; transition: background-color 300ms, color 300ms; }
+  .post__share a:hover { background: #000; color: var(--color-beige); }
+  .post__body { margin-bottom: 50px; }
+  .post__body :global(blockquote) { width: 88%; margin: 60px 25px; padding: 30px; border: 1px solid #e9e4c469; border-left: 2px solid; background: var(--color-cream); box-shadow: 0 0 50px 3px #f3f3f3; font-size: 22px; }
+  .post__body :global(blockquote p) { margin: 22px 0; }
+  /* a picture inside a post sits at the left with the text around it */
+  .post__body :global(p > img) { float: left; width: 174px; margin: 0 1em 0.5em 0; }
+  .post__body :global(.video) { margin: 19.2px 0; }
+  .post__body :global(iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .adjacent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 80px var(--section-x) 100px; }
+  .adjacent a { display: flex; align-items: center; gap: 11px; color: #000; font-size: 20px; line-height: 24px; text-decoration: none; }
+  .adjacent a :global(.icon) { flex: none; color: var(--color-accent); }
+  .adjacent small { display: block; color: #525252; font-size: 14px; line-height: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .adjacent__next { justify-content: flex-end; text-align: right; }
+  @media (max-width: 1119px) { .adjacent { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 767px) {
+    .post__share { gap: 15px; }
+    .post__share ul { gap: 8px; }
+    .post__share a { padding: 10px; }
+    .post__share :global(.icon) { width: 24px; height: 24px; }
+    .post__body :global(blockquote) { width: auto; margin: 40px 0; padding: 20px; }
+  }
+</style>

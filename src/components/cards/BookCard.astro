@@ -1,0 +1,18 @@
+---
+/** Book cover; pointing at it (or tabbing to it) shows LEARN MORE and Buy Now. The search page builds the same markup. */
+import '../../styles/book-card.css';
+import { Image } from 'astro:assets';
+import { bookUrl, isComingSoon, type Book } from '../../lib/content';
+interface Props { book: Book; sizes: string; ribbon?: boolean; crop?: boolean; eager?: boolean }
+const { book, sizes, ribbon = true, crop = false, eager = false } = Astro.props;
+const { data } = book;
+const soon = isComingSoon(book);
+---
+<article class:list={['book-card', { 'book-card--crop': crop }]}>
+  <Image src={data.cover} alt={data.coverAlt || data.title} widths={[210, 320, 420, 640]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+  {soon && ribbon && <p class="book-card__ribbon">Coming Soon</p>}
+  <div class="book-card__overlay">
+    <a class="book-card__more" href={bookUrl(book)} aria-label={`Learn more about ${data.title}`}>LEARN MORE</a>
+    {soon ? <p class="book-card__soon">Coming Soon!</p> : data.buyUrl && <a class="btn btn--dark btn--sm" href={data.buyUrl} aria-label={`Buy ${data.title}`}>Buy Now</a>}
+  </div>
+</article>

@@ -1,0 +1,49 @@
+---
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../../components/sections/PageBanner.astro';
+import ProfilePanel from '../../components/cards/ProfilePanel.astro';
+import BookCard from '../../components/cards/BookCard.astro';
+import { SITE } from '../../data/site';
+import { authorPhoto, authorUrl, breadcrumbs, describe, getAuthors, getBooks, plainText } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const books = await getBooks();
+  return (await getAuthors()).map((author) => ({
+    params: { slug: author.id },
+    props: { author, books: books.filter((b) => b.data.authors.some((a) => a.id === author.id)) },
+  }));
+}
+const { author, books } = Astro.props;
+const { name } = author.data;
+const { Content } = await render(author);
+const photo = authorPhoto(author);
+const share = await getImage({ src: photo.src, width: Math.min(800, photo.src.width), format: 'jpg' });
+const description = describe(plainText(author.body) || `Books by ${name}, an author at Hunter Entertainment Network.`);
+const url = authorUrl(author.id);
+const schema = [
+  { '@type': 'ProfilePage', url: SITE.url + url, mainEntity: { '@type': 'Person', '@id': `${SITE.url}${url}#person`, name, url: SITE.url + url, ...(author.data.photo && { image: SITE.url + share.src }) } },
+  breadcrumbs(SITE.url, [['Authors', '/authors/'], [name, url]]),
+];
+---
+<BaseLayout title={name} description={description} image={share.src} type="profile" schema={schema}>
+  <PageBanner title={name} bold={false} overlay={0.8} />
+  <div class="section author">
+    <ProfilePanel name={name} src={photo.src} alt={photo.alt} imageWidth={233} split="233px minmax(0, 1fr)" linkLabel={books.length ? 'See Books By This Author' : undefined} linkHref="#book-by-this-author"><Content /></ProfilePanel>
+  </div>
+  {books.length > 0 && (
+    <section class="section author-books" id="book-by-this-author">
+      <h2>Books by: {name}</h2>
+      <ul class="grid author-books__grid">{books.map((book) => <li><BookCard book={book} sizes="(max-width: 767px) 45vw, (max-width: 1023px) 22vw, 240px" /></li>)}</ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .author { padding-bottom: 0; }
+  .author-books { padding-top: 40px; }
+  .author-books__grid { --cols: 5; --gap: 0; }
+  @media (max-width: 1023px) { .author-books__grid { --cols: 4; } }
+  @media (max-width: 767px) { .author-books__grid { --cols: 2; } }
+</style>

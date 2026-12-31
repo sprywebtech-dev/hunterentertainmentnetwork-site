@@ -1,0 +1,22 @@
+---
+/** Blog index, categories and tags: banner, heading and a grid of cards. */
+import PageBanner from './PageBanner.astro';
+import PostCard from '../cards/PostCard.astro';
+import Pagination from '../ui/Pagination.astro';
+import type { ComponentProps } from 'astro/types';
+interface Props { heading: string; cards: ComponentProps<typeof PostCard>[]; pages?: ComponentProps<typeof Pagination>; blogTitle?: boolean }
+const { heading, cards, pages, blogTitle = false } = Astro.props;
+---
+<PageBanner title="Hunter Entertainment Network Blog" tag={blogTitle ? 'h1' : 'p'} />
+<section class="section">
+  {blogTitle ? <h2 class="heading">{heading}</h2> : <h1 class="heading">{heading}</h1>}
+  <ul class="posts">{cards.map((c) => <li><PostCard {...c} /></li>)}</ul>
+  {pages && <Pagination {...pages} />}
+</section>
+
+<style>
+  .heading { margin-bottom: 40px; font-size: 36px; }
+  .posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  @media (max-width: 1119px) { .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1023px) { .posts { grid-template-columns: minmax(0, 1fr); } }
+</style>
