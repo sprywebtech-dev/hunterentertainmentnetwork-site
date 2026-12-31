@@ -17,9 +17,9 @@
     "FROM_EMAIL": "noreply@hunterentertainmentnetwork.com",
     "FROM_NAME": "Hunter Entertainment Network Website",
     "SUBJECT": "New Message - Hunter Entertainment Network",
-    // Cloudflare Turnstile: leave empty until go-live (turns it off). At go-live set "hunterentertainmentnetwork.com,www.hunterentertainmentnetwork.com"
-    // (the widget's hostnames) together with TURNSTILE_SITEKEY in src/data/site.ts and the TURNSTILE_SECRET secret.
-    "TURNSTILE_HOSTNAMES": ""
+    // Cloudflare Turnstile: the hostnames forms may be sent from (empty = off). Fails closed: works only
+    // together with TURNSTILE_SITEKEY in src/data/site.ts and the TURNSTILE_SECRET secret.
+    "TURNSTILE_HOSTNAMES": "hunterentertainmentnetwork.com,www.hunterentertainmentnetwork.com"
   },
   // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
   "d1_databases": [

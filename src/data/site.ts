@@ -16,8 +16,8 @@ export const SOCIALS = [
 
 /** Empty on purpose: lightGallery is used as-is, without a commercial key (decision 2026-12-21). */
 export const LIGHTGALLERY_LICENSE_KEY = '';
-/** Cloudflare Turnstile: empty until go-live. Goes together with TURNSTILE_HOSTNAMES in wrangler.jsonc. */
-export const TURNSTILE_SITEKEY = '';
+/** Cloudflare Turnstile site key (public); empty turns it off. Goes together with TURNSTILE_HOSTNAMES in wrangler.jsonc. */
+export const TURNSTILE_SITEKEY = '0x4AAAAAAHLTE42NcIbw2IeQ';
 
 /**
  * Christmas decorations in the header (Santa hat, lights, snow). They show only between these dates
